@@ -1,46 +1,42 @@
+
 package com.example.hrmsdatabase.controller;
 
 import com.example.hrmsdatabase.model.Employee;
 import com.example.hrmsdatabase.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/v1/employee")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+        "http://localhost:5173",
+        "http://localhost:3000"
+})
+@RequestMapping("/v1/user/api")
 public class EmployeeController {
 
-    private final EmployeeService employeeService;
+    @Autowired
+    private EmployeeService employeeService;
 
-    public EmployeeController(EmployeeService employeeService) {
-        this.employeeService = employeeService;
+    @GetMapping("/")
+    public String msg() {
+        return "<h2>Welcome to Spring Boot App development</h2>";
     }
 
-    @PostMapping
-    public Employee addEmployee(@RequestBody Employee employee) {
-        return employeeService.addEmployee(employee);
+    @PostMapping("/addemp")
+    public String addnewEmployee(@RequestBody Employee emp) {
+        System.out.println("Inside addemp endpoint");
+        System.out.println(emp.getEmail());
+        return employeeService.createNewEmployee(emp);
     }
 
-    @GetMapping
-    public List<Employee> getAllEmployees() {
-        return employeeService.getAllEmployees();
+    @PostMapping("/login")
+    public String login(@RequestParam long empid, @RequestParam String password) {
+        return "";
     }
 
-    @GetMapping("/{empId}")
-    public Employee getEmployeeById(@PathVariable Long empId) {
-        return employeeService.getEmployeeById(empId);
-    }
-
-    @PutMapping("/{empId}")
-    public Employee updateEmployee(
-            @PathVariable Long empId,
-            @RequestBody Employee employee) {
-        return employeeService.updateEmployee(empId, employee);
-    }
-
-    @DeleteMapping("/{empId}")
-    public String deleteEmployee(@PathVariable Long empId) {
-        return employeeService.deleteEmployee(empId);
+    @GetMapping("/findbyid/{empid}")
+    public Employee getEmpById(@PathVariable long empid) {
+        System.out.println("Employee id: " + empid);
+        return employeeService.getEmployeeById(empid);
     }
 }

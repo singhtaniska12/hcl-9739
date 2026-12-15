@@ -1,66 +1,86 @@
 package com.example.hrmsdatabase.service;
 
+
+
 import com.example.hrmsdatabase.model.Attendance;
 import com.example.hrmsdatabase.model.Employee;
 import com.example.hrmsdatabase.repository.AttendanceRepository;
 import com.example.hrmsdatabase.repository.EmployeeRepository;
+import com.example.hrmsdatabase.dto.MonthlyAttendanceResponse;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.YearMonth;
 
 @Service
 public class AttendanceService {
+    @Autowired
+    private AttendanceRepository attendanceRepository;
 
-    private final AttendanceRepository attendanceRepository;
-    private final EmployeeRepository employeeRepository;
+    @Autowired
+    private EmployeeRepository employeeRepository;
 
-    public AttendanceService(
-            AttendanceRepository attendanceRepository,
-            EmployeeRepository employeeRepository) {
-        this.attendanceRepository = attendanceRepository;
-        this.employeeRepository = employeeRepository;
-    }
 
-    @Transactional
-    public String checkIn(Long empId) {
-        Employee employee = employeeRepository.findById(empId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+    public String markAttendance(Attendance attendance) {
 
-        LocalDate today = LocalDate.now();
-
-        if (attendanceRepository.findByEmployeeAndAttendanceDate(employee, today).isPresent()) {
-            return "Attendance already marked for today";
+        if (attendance == null || attendance.getEmployee() == null) {
+            throw new RuntimeException("Employee details are required");
         }
 
-        Attendance attendance = new Attendance();
+        Long empId = attendance.getEmployee().getEmpId();
+
+        if (empId == null) {
+            throw new RuntimeException("Employee ID is required");
+        }
+
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + empId));
+
         attendance.setEmployee(employee);
-        attendance.setAttendanceDate(today);
-        attendance.setInTime(LocalDateTime.now());
-        attendance.setComment("Present");
 
         attendanceRepository.save(attendance);
 
-        return "Checked in successfully";
+        return "Attendance marked successfully!!!";
     }
 
-    @Transactional
-    public String checkOut(Long empId) {
-        Employee employee = employeeRepository.findById(empId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-        Attendance attendance = attendanceRepository
-                .findByEmployeeAndAttendanceDate(employee, LocalDate.now())
-                .orElseThrow(() -> new RuntimeException("Check in first"));
-
-        if (attendance.getOutTime() != null) {
-            return "Already checked out";
+    public MonthlyAttendanceResponse getMonthlyAttendance(
+            long empId, int month, int year) {
+        System.out.println("Attedance:"+empId+""+month+""+year);
+        if (month < 1 || month > 12) {
+            throw new IllegalArgumentException("Invalid month");
         }
 
-        attendance.setOutTime(LocalDateTime.now());
-        attendanceRepository.save(attendance);
+        YearMonth yearMonth = YearMonth.of(year, month);
 
-        return "Checked out successfully";
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.atEndOfMonth();
+        System.out.println("startDate"+startDate);
+        System.out.println("endDate"+endDate);
+
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found"));
+
+        long presentDays =
+                attendanceRepository.countPresentDays(
+                        empId, startDate, endDate
+                );
+        System.out.println("Preseent Days"+presentDays);
+        System.out.println("hey,emp details:"+employee.getEmpId()+
+                employee.getEmpName()+
+                employee.getDesignation());
+        return new MonthlyAttendanceResponse(
+                employee.getEmpId(),
+                employee.getEmpName(),
+                employee.getDesignation(),
+                month,
+                year,
+                Math.toIntExact(presentDays)
+        );
     }
+
+
 }

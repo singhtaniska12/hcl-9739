@@ -1,54 +1,50 @@
 package com.example.hrmsdatabase.model;
-
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "employee")
+
 public class Employee {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "emp_id")
-    private Long emp_id;
-
-    @Column(name = "emp_name", nullable = false)
-    private String emp_name;
-
+    private long empId;
+    private String empName;
     private String designation;
-
     private String stack;
-
     private String email;
-
     private String password;
 
+    // Default Constructor (Required by JPA)
     public Employee() {
     }
 
-    public Employee(Long emp_id, String emp_name, String designation,
-                    String stack, String email, String password) {
-        this.emp_id = emp_id;
-        this.emp_name = emp_name;
+    // Parameterized Constructor
+    public Employee(long empId, String empName, String designation, String stack, String email, String password) {
+        this.empId = empId;
+        this.empName = empName;
         this.designation = designation;
         this.stack = stack;
         this.email = email;
         this.password = password;
     }
 
-    public Long getEmp_id() {
-        return emp_id;
+    // Getters and Setters
+    public long getEmpId() {
+        return empId;
     }
 
-    public void setEmp_id(Long emp_id) {
-        this.emp_id = emp_id;
+    public void setEmpId(long empId) {
+        this.empId = empId;
     }
 
-    public String getEmp_name() {
-        return emp_name;
+    public String getEmpName() {
+        return empName;
     }
 
-    public void setEmp_name(String emp_name) {
-        this.emp_name = emp_name;
+    public void setEmpName(String empName) {
+        this.empName = empName;
     }
 
     public String getDesignation() {
